@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>包裹破损理赔登记（教学模拟页面）</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #eef2f7;
+    color: #1f2d3d;
+    min-height: 100vh;
+    padding-bottom: 30px;
+  }
+
+  /* ===== 教学提示条（常驻，建议保留在画面中） ===== */
+  .teach-bar {
+    background: repeating-linear-gradient(45deg, #ffe08a, #ffe08a 12px, #ffd35c 12px, #ffd35c 24px);
+    color: #6b4b00;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    padding: 8px 12px;
+    letter-spacing: .5px;
+  }
+
+  /* ===== 顶部品牌区 ===== */
+  .header {
+    background: linear-gradient(135deg, #1565d8, #0b47a1);
+    color: #fff;
+    padding: 18px 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: #fff;
+    color: #1565d8;
+    font-weight: 800;
+    font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1.1;
+    text-align: center;
+    flex: 0 0 auto;
+  }
+  .header h1 { font-size: 17px; margin: 0 0 4px; font-weight: 700; }
+  .header p { margin: 0; font-size: 12px; opacity: .85; }
+
+  /* ===== 卡片 ===== */
+  .card {
+    background: #fff;
+    margin: -12px 14px 14px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(16, 42, 84, .10);
+    padding: 18px 16px;
+    position: relative;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 0 0 14px;
+    padding-left: 10px;
+    border-left: 4px solid #1565d8;
+    line-height: 1.2;
+  }
+
+  /* 运单信息 */
+  .order-box {
+    background: #f5f8fc;
+    border: 1px dashed #c3d5ee;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: #44566d;
+    margin-bottom: 18px;
+    line-height: 1.9;
+  }
+  .order-box b { color: #1f2d3d; font-weight: 600; }
+  .badge {
+    display: inline-block;
+    background: #fff1f0;
+    color: #d4380d;
+    border: 1px solid #ffccc7;
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    vertical-align: 1px;
+  }
+
+  /* 表单 */
+  .field { margin-bottom: 15px; }
+  .field label {
+    display: block;
+    font-size: 13px;
+    color: #44566d;
+    margin-bottom: 7px;
+    font-weight: 500;
+  }
+  .field label i { color: #d4380d; font-style: normal; margin-right: 3px; }
+  .field input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #d6dfea;
+    border-radius: 9px;
+    padding: 0 13px;
+    font-size: 15px;
+    color: #1f2d3d;
+    background: #fff;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input:focus {
+    border-color: #1565d8;
+    box-shadow: 0 0 0 3px rgba(21, 101, 216, .12);
+  }
+  .field input::placeholder { color: #a8b6c8; }
+
+  .btn {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #1565d8, #0b47a1);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  .btn:active { transform: translateY(1px); opacity: .92; }
+
+  .tip-row {
+    font-size: 12px;
+    color: #8fa2b8;
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.7;
+  }
+
+  /* ===== 模拟客服提示条（点击"模拟卡单"出现） ===== */
+  .kadan {
+    display: none;
+    margin: 0 14px 14px;
+    background: #fffbe6;
+    border: 1px solid #ffe58f;
+    color: #874d00;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .kadan.show { display: block; animation: fadeIn .3s; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  /* ===== 底部免责声明 ===== */
+  .footer-note {
+    margin: 20px 18px 0;
+    font-size: 12px;
+    color: #8fa2b8;
+    line-height: 1.8;
+    text-align: center;
+    border-top: 1px dashed #d6dfea;
+    padding-top: 14px;
+  }
+  .footer-note b { color: #5b6b80; }
+
+  /* ===== 拍摄辅助按钮（拍完可隐藏） ===== */
+  .shoot-tools {
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 99;
+  }
+  .shoot-tools button {
+    border: none;
+    background: rgba(31, 45, 61, .78);
+    color: #fff;
+    font-size: 12px;
+    padding: 9px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    backdrop-filter: blur(4px);
+  }
+  .shoot-tools button:active { opacity: .8; }
+</style>
+</head>
+<body>
+
+<!-- 教学提示条 -->
+<div class="teach-bar">⚠ 国家安全教育课程实践作业 · 教学模拟页面 · 不具备任何真实功能</div>
+
+<!-- 品牌区 -->
+<div class="header">
+  <div class="logo">速达<br>快递</div>
+  <div>
+    <h1>包裹破损理赔登记</h1>
+    <p>理赔中心 · 请如实填写以下信息</p>
+  </div>
+</div>
+
+<!-- 运单信息 -->
+<div class="card">
+  <p class="card-title">运单信息</p>
+  <div class="order-box">
+    运单号：<b>SD2026112700358</b><span class="badge">运输破损</span><br>
+    寄件城市：<b>湖南 · 衡阳</b><br>
+    收件人：<b>李同学</b><br>
+    理赔时效：<b style="color:#d4380d;">今日 18:00 前有效</b>
+  </div>
+
+  <!-- 表单：纯静态，不提交 -->
+  <form id="claimForm" autocomplete="off" onsubmit="return false;">
+    <div class="field">
+      <label><i>*</i>收件人姓名</label>
+      <input type="text" placeholder="请输入姓名" maxlength="20">
+    </div>
+    <div class="field">
+      <label><i>*</i>手机号码</label>
+      <input type="tel" placeholder="请输入手机号" maxlength="11">
+    </div>
+    <div class="field">
+      <label><i>*</i>收款银行卡号</label>
+      <input type="text" placeholder="请输入银行卡号" maxlength="25">
+    </div>
+    <div class="field">
+      <label><i>*</i>短信验证码</label>
+      <input type="text" placeholder="请输入6位验证码" maxlength="6">
+    </div>
+    <button type="button" class="btn" onclick="fakeSubmit()">提交理赔申请</button>
+    <div class="tip-row">提交后客服将在 24 小时内与您联系</div>
+  </form>
+</div>
+
+<!-- 模拟"卡单"提示 -->
+<div class="kadan" id="kadanBox">
+  <b>系统提示：</b>您的理赔申请已提交，但资料校验未通过（卡单），
+  请保持电话畅通，客服将致电核实，请配合提供短信验证码以便完成退款。
+</div>
+
+<!-- 底部声明 -->
+<div class="footer-note">
+  <b>本页面为课程实践作业模拟道具</b><br>
+  页面不采集、不存储、不发送任何信息<br>
+  真实快递理赔请通过官方APP或官方客服电话办理，切勿点击短信链接填写银行卡与验证码
+</div>
+
+<!-- 拍摄辅助按钮 -->
+<div class="shoot-tools">
+  <button onclick="toggleKadan()">模拟卡单提示</button>
+  <button onclick="hideTools()">隐藏按钮</button>
+</div>
+
+<script>
+  /* 提交：只弹窗，不发送任何数据 */
+  function fakeSubmit() {
+    alert('【教学模拟】页面为静态演示，未提交任何信息。\n\n真实场景中：验证码是账户最后一道锁，任何人索要都要警惕。');
+  }
+
+  /* 显示/隐藏"卡单"提示，供剧情第二段使用 */
+  function toggleKadan() {
+    document.getElementById('kadanBox').classList.toggle('show');
+  }
+
+  /* 拍摄正式画面时隐藏辅助按钮 */
+  function hideTools() {
+    document.querySelector('.shoot-tools').style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
